@@ -1,7 +1,7 @@
 """Facilities for wrapping stderr and stdout and dealing with the fallout"""
 
-from __future__ import with_statement
-import __builtin__
+
+import builtins
 import cmd
 import pdb
 import sys
@@ -10,35 +10,35 @@ import sys
 def cmdloop(self, *args, **kwargs):
     """Call pdb's cmdloop, making readline work.
 
-    Patch raw_input so it sees the original stdin and stdout, lest
+    Patch input so it sees the original stdin and stdout, lest
     readline refuse to work.
 
-    The C implementation of raw_input uses readline functionality only if
+    The C implementation of input uses readline functionality only if
     both stdin and stdout are from a terminal AND are FILE*s (not
     PyObject*s): http://bugs.python.org/issue5727 and
     https://bugzilla.redhat.com/show_bug.cgi?id=448864
 
     """
-    def unwrapping_raw_input(*args, **kwargs):
-        """Call raw_input(), making sure it finds an unwrapped stdout."""
+    def unwrapping_input(*args, **kwargs):
+        """Call input(), making sure it finds an unwrapped stdout."""
         wrapped_stdout = sys.stdout
         sys.stdout = wrapped_stdout.stream
 
-        ret = orig_raw_input(*args, **kwargs)
+        try:
+            return orig_input(*args, **kwargs)
+        finally:
+            sys.stdout = wrapped_stdout
 
-        sys.stdout = wrapped_stdout
-        return ret
-
-    orig_raw_input = raw_input
+    orig_input = builtins.input
     if hasattr(sys.stdout, 'stream'):
-        __builtin__.raw_input = unwrapping_raw_input
+        builtins.input = unwrapping_input
     # else if capture plugin has replaced it with a StringIO, don't bother.
     try:
         # Interesting things happen when you try to not reference the
         # superclass explicitly.
         ret = cmd.Cmd.cmdloop(self, *args, **kwargs)
     finally:
-        __builtin__.raw_input = orig_raw_input
+        builtins.input = orig_input
     return ret
 
 
@@ -56,7 +56,7 @@ def set_trace(*args, **kwargs):
     kwargs['stdout'] = out
     debugger = pdb.Pdb(*args, **kwargs)
 
-    # Ordinarily (and in a silly fashion), pdb refuses to use raw_input() if
+    # Ordinarily (and in a silly fashion), pdb refuses to use input() if
     # you pass it a stream on instantiation. Fix that:
     debugger.use_rawinput = True
 

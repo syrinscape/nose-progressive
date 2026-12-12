@@ -2,7 +2,7 @@
 # TODO: Running these on a tty of type "xterm" fails.
 
 try:
-    from StringIO import StringIO
+    from io import StringIO
 except ImportError:
     from io import StringIO
 

@@ -11,7 +11,7 @@ from nose.util import src
 from noseprogressive.utils import human_path
 
 
-DEFAULT_EDITOR_SHORTCUT_TEMPLATE = (u'  {dim_format}{editor} '
+DEFAULT_EDITOR_SHORTCUT_TEMPLATE = ('  {dim_format}{editor} '
                                      '+{line_number:<{line_number_max_width}} '
                                      '{path}{normal}'
                                      '{function_format}{hash_if_function}'
@@ -41,10 +41,10 @@ def format_traceback(extracted_tb,
                         function=None):
         """Return a pretty-printed editor shortcut."""
         return template.format(editor=editor,
-                               line_number=line_number,
+                               line_number=line_number if line_number is not None else '',
                                path=path,
-                               function=function or u'',
-                               hash_if_function=u'  # ' if function else u'',
+                               function=function or '',
+                               hash_if_function='  # ' if function else '',
                                function_format=term.color(function_color),
                                # Underline is also nice and doesn't make us
                                # worry about appearance on different background
@@ -64,14 +64,14 @@ def format_traceback(extracted_tb,
         for i, (file, line_number, function, text) in enumerate(extracted_tb):
             extracted_tb[i] = human_path(src(file), cwd), line_number, function, text
 
-        line_number_max_width = len(unicode(max(the_line for _, the_line, _, _ in extracted_tb)))
+        line_number_max_width = max(len(str(line)) for _, line, _, _ in extracted_tb)
 
         # Stack frames:
         for i, (path, line_number, function, text) in enumerate(extracted_tb):
-            text = (text and text.strip()) or u''
+            text = (text and text.strip()) or ''
 
             yield (format_shortcut(editor, path, line_number, function) +
-                   (u'    %s\n' % text))
+                   ('    %s\n' % text))
 
     # Exception:
     if exc_type is SyntaxError:
@@ -85,7 +85,7 @@ def format_traceback(extracted_tb,
         exc_lines = []
         formatted_exception = format_exception_only(exc_type, exc_value)
     exc_lines.extend([_decode(f) for f in formatted_exception])
-    yield u''.join(exc_lines)
+    yield ''.join(exc_lines)
 
 
 # Adapted from unittest:
@@ -118,7 +118,7 @@ def _decode(string):
     """
     if string is None:
         return 'None'
-    return string if isinstance(string, unicode) else string.decode('utf-8', 'replace')
+    return string if isinstance(string, str) else string.decode('utf-8', 'replace')
 
 
 def _unicode_decode_extracted_tb(extracted_tb):

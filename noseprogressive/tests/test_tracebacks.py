@@ -70,7 +70,7 @@ def test_unicode():
     unicode_tb = ([
          ("/usr/lib/whatあever.py", 69, 'getあMethod', "return u'あ'")
         ], AttributeError, AttributeError("'NoneType' object has no pants.'"))
-    u''.join(format_traceback(*unicode_tb))
+    ''.join(format_traceback(*unicode_tb))
 
 
 def test_none_members():
